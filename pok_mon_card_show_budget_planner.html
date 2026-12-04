@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéBudget | Card Show Financial Planner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp collector icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        pokeRed: '#EF4444',
+                        pokeRedDark: '#DC2626',
+                        pokeGold: '#F59E0B',
+                        pokeBlue: '#3B82F6',
+                        pokeDark: '#0F172A',
+                        pokeCard: '#1E293B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Range Slider Styling for tactile feel */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            outline: none;
+            transition: background 0.15s ease-in-out;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid currentColor;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid currentColor;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Subtle card foil shimmer effect on header badge */
+        .holo-badge {
+            background: linear-gradient(135deg, #EF4444 0%, #F59E0B 50%, #3B82F6 100%);
+        }
+
+        /* Custom scrollbar for purchase log */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-red-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Stylized Pokéball Icon -->
+                <div class="w-9 h-9 rounded-full bg-gradient-to-b from-red-500 via-red-500 to-white border-2 border-slate-800 dark:border-slate-200 flex items-center justify-center relative shadow-sm overflow-hidden">
+                    <div class="w-full h-0.5 bg-slate-800 dark:bg-slate-900 absolute"></div>
+                    <div class="w-3 h-3 rounded-full bg-white border-2 border-slate-800 z-10"></div>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight flex items-center gap-2">
+                        PokéBudget
+                        <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full text-white font-bold holo-badge">Show Edition</span>
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="resetBtn" title="Reset to Default £200 Plan" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left text-xs"></i>
+                    <span class="hidden sm:inline">Reset</span>
+                </button>
+                <button id="themeToggle" aria-label="Toggle Dark Mode" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-400 transition">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Top Summary & Total Budget Bar -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+            <!-- Total Budget Input Card -->
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="totalBudgetInput" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Total Show Cash / Budget
+                        </label>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">GBP (£)</span>
+                    </div>
+                    <div class="relative mt-1">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-2xl font-extrabold text-slate-400">£</span>
+                        <input type="number" id="totalBudgetInput" value="200" min="10" max="50000" step="5"
+                            class="w-full pl-10 pr-4 py-3 text-3xl font-display font-extrabold rounded-xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 focus:border-red-500 dark:focus:border-red-500 focus:outline-none transition">
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-blue-500"></i>
+                    Tip: Bring cash in £5, £10, and £20 notes for better vendor deals.
+                </p>
+            </div>
+
+            <!-- Real-time Allocation & Remaining Balance Tracker -->
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div class="grid grid-cols-3 gap-3 sm:gap-6 mb-4">
+                    <div>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block">Planned Allocation</span>
+                        <span id="totalAllocatedDisplay" class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">£200.00</span>
+                    </div>
+                    <div>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block">Unallocated Buffer</span>
+                        <span id="unallocatedDisplay" class="text-xl sm:text-2xl font-display font-extrabold text-emerald-600 dark:text-emerald-400">£0.00</span>
+                    </div>
+                    <div>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block">Actual Cash Left</span>
+                        <span id="actualCashLeftDisplay" class="text-xl sm:text-2xl font-display font-extrabold text-blue-600 dark:text-blue-400">£200.00</span>
+                    </div>
+                </div>
+
+                <!-- Visual Progress Bar -->
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span id="allocationStatusText" class="text-slate-600 dark:text-slate-300">100% of budget planned</span>
+                        <span id="allocationPercentLabel" class="text-slate-600 dark:text-slate-300">£200 / £200</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-200/60 dark:border-slate-700/60">
+                        <div id="allocationProgressBar" class="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-red-500 via-amber-500 to-blue-500" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Overspend Warning Banner (Hidden by default) -->
+                <div id="overspendWarning" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800/80 text-red-700 dark:text-red-300 text-xs sm:text-sm font-medium flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-red-500 text-base"></i>
+                        <span id="overspendMessage">You have over-allocated your budget by £20.00!</span>
+                    </div>
+                    <button id="autoBalanceBtn" class="shrink-0 px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition">
+                        Auto-Fit
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preset Strategy Selector -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+                        Collector Strategy Presets
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Quickly split your budget based on your card show goals.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                <button data-preset="balanced" class="preset-btn active group text-left p-3 rounded-xl border-2 border-red-500 bg-red-50/50 dark:bg-red-950/20 transition hover:shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-slate-900 dark:text-white">Balanced Collector</span>
+                        <i class="fa-solid fa-scale-balanced text-red-500"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">45% Singles • 20% Bulk • 15% Sealed • 10% Slabs • 10% Supplies</p>
+                </button>
+
+                <button data-preset="singles" class="preset-btn group text-left p-3 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-500 bg-slate-50/50 dark:bg-slate-950/40 transition hover:shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-slate-900 dark:text-white">Singles Hunter</span>
+                        <i class="fa-solid fa-crosshairs text-amber-500"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">65% Singles • 20% Binder • 5% Sealed • 0% Slabs • 10% Supplies</p>
+                </button>
+
+                <button data-preset="ripper" class="preset-btn group text-left p-3 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 bg-slate-50/50 dark:bg-slate-950/40 transition hover:shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-slate-900 dark:text-white">Pack Ripper</span>
+                        <i class="fa-solid fa-box-open text-blue-500"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">15% Singles • 10% Binder • 60% Sealed • 5% Slabs • 10% Supplies</p>
+                </button>
+
+                <button data-preset="slab" class="preset-btn group text-left p-3 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-purple-500 dark:hover:border-purple-500 bg-slate-50/50 dark:bg-slate-950/40 transition hover:shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-slate-900 dark:text-white">Slab Investor</span>
+                        <i class="fa-solid fa-gem text-purple-500"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">25% Singles • 5% Binder • 10% Sealed • 55% Slabs • 5% Supplies</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Interactive Split: Sliders & Dynamic Chart -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column: Category Sliders & Exact £ Inputs -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div>
+                        <h2 class="font-display font-bold text-lg">Category Allocations</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Drag sliders or type exact £ amounts to customize your plan</p>
+                    </div>
+                    <button id="distributeRemainingBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:hover:bg-blue-900/60 transition">
+                        Fill Remainder
+                    </button>
+                </div>
+
+                <!-- Dynamic Category Controls Container -->
+                <div id="categoryControlsContainer" class="space-y-4">
+                    <!-- Rendered dynamically via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive SVG Donut & Bar Breakdown Chart -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="font-display font-bold text-lg">Visual Breakdown</h2>
+                        <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
+                            <button id="viewDonutBtn" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition">Donut</button>
+                            <button id="viewBarBtn" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Bars</button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Hover or tap any segment to inspect exact £ and % share</p>
+                </div>
+
+                <!-- SVG Donut Chart Container -->
+                <div id="donutChartWrapper" class="relative flex items-center justify-center my-2">
+                    <svg id="budgetDonutSvg" viewBox="0 0 260 260" class="w-60 h-60 sm:w-64 sm:h-64 transform -rotate-90 overflow-visible">
+                        <!-- Background Ring -->
+                        <circle cx="130" cy="130" r="95" fill="transparent" stroke="currentColor" stroke-width="32" class="text-slate-100 dark:text-slate-800" />
+                        <!-- Dynamic Segments Group -->
+                        <g id="donutSegmentsGroup"></g>
+                    </svg>
+                    <!-- Center Donut Readout -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
+                        <span id="donutCenterLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Plan</span>
+                        <span id="donutCenterAmount" class="text-2xl font-display font-extrabold text-slate-900 dark:text-white mt-0.5">£200</span>
+                        <span id="donutCenterPercent" class="text-xs font-semibold text-emerald-500 mt-0.5">100% Allocated</span>
+                    </div>
+                </div>
+
+                <!-- Alternative Horizontal Bar Chart Container (Hidden by default) -->
+                <div id="barChartWrapper" class="hidden space-y-3.5 my-4">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- Compact Legend Grid -->
+                <div id="chartLegend" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 mt-4">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Tools: Live Show Purchase Tracker & Quick Deal Calculator -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Live Show Purchase Tracker (7 Cols) -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-display font-bold text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-receipt text-red-500"></i>
+                            Live Show Purchase Tracker
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Log pickups at vendor tables to track remaining bucket balances in real time</p>
+                    </div>
+                    <button id="clearPurchasesBtn" class="self-start sm:self-auto text-xs font-semibold text-slate-500 hover:text-red-500 transition">
+                        Clear Log
+                    </button>
+                </div>
+
+                <!-- Add Purchase Form -->
+                <form id="purchaseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                    <div class="sm:col-span-5">
+                        <label class="sr-only" for="itemNameInput">Card / Item Name</label>
+                        <input type="text" id="itemNameInput" placeholder="e.g., Umbreon V Alt Art, 151 Bundle..." required
+                            class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-red-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="sr-only" for="itemCategorySelect">Category</label>
+                        <select id="itemCategorySelect"
+                            class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-red-500 focus:outline-none">
+                            <!-- Options populated via JS -->
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3 flex gap-2">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-xs font-bold text-slate-400">£</span>
+                            <input type="number" id="itemPriceInput" placeholder="0.00" min="0.5" step="0.5" required
+                                class="w-full pl-6 pr-2 py-2 text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-red-500 focus:outline-none">
+                        </div>
+                        <button type="submit" class="px-3.5 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white font-bold text-sm transition shadow-sm shrink-0">
+                            Add
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Bucket Status Pills -->
+                <div id="bucketHealthContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-4">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- Purchase History List -->
+                <div class="flex-1 min-h-[160px] max-h-[260px] overflow-y-auto border border-slate-100 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800" id="purchaseListContainer">
+                    <!-- Empty state or items rendered via JS -->
+                </div>
+            </div>
+
+            <!-- Quick Vendor Deal & Bundle Calculator (5 Cols) -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="font-display font-bold text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-handshake text-amber-500"></i>
+                            Quick Deal Calculator
+                        </h2>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Table Haggle Tool</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                        Enter total sticker prices from a vendor's binder to instantly calculate fair bundle offers (80%–90%).
+                    </p>
+
+                    <!-- Sticker Price Input & Quick Add Chips -->
+                    <div class="space-y-3">
+                        <div>
+                            <label for="stickerPriceInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                Combined Sticker Price (£)
+                            </label>
+                            <div class="flex gap-2">
+                                <div class="relative flex-1">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-lg font-bold text-slate-400">£</span>
+                                    <input type="number" id="stickerPriceInput" value="50" min="1" step="1"
+                                        class="w-full pl-8 pr-3 py-2.5 text-xl font-display font-extrabold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-500 focus:outline-none">
+                                </div>
+                                <button id="resetStickerBtn" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Stack Buttons (+£5, +£10, +£25, +£50) -->
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-medium text-slate-400 mr-1">Quick stack:</span>
+                            <button data-add="5" class="stack-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">+£5</button>
+                            <button data-add="10" class="stack-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">+£10</button>
+                            <button data-add="20" class="stack-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">+£20</button>
+                            <button data-add="50" class="stack-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">+£50</button>
+                        </div>
+                    </div>
+
+                    <!-- Calculated Offer Tiers -->
+                    <div class="grid grid-cols-3 gap-2.5 mt-5">
+                        <!-- 80% Strong Bundle -->
+                        <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 text-center">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">80% Bundle</span>
+                            <span id="offer80Display" class="text-lg sm:text-xl font-display font-extrabold text-emerald-800 dark:text-emerald-300 block my-0.5">£40.00</span>
+                            <span id="save80Display" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Save £10</span>
+                        </div>
+
+                        <!-- 85% Sweet Spot -->
+                        <div class="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border-2 border-amber-400/80 dark:border-amber-600/70 text-center relative">
+                            <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded">Sweet Spot</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block mt-0.5">85% Offer</span>
+                            <span id="offer85Display" class="text-lg sm:text-xl font-display font-extrabold text-amber-800 dark:text-amber-300 block my-0.5">£42.50</span>
+                            <span id="save85Display" class="text-[11px] font-medium text-amber-600 dark:text-amber-400">Save £7.50</span>
+                        </div>
+
+                        <!-- 90% Light Discount -->
+                        <div class="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 text-center">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 block">90% Cash</span>
+                            <span id="offer90Display" class="text-lg sm:text-xl font-display font-extrabold text-blue-800 dark:text-blue-300 block my-0.5">£45.00</span>
+                            <span id="save90Display" class="text-[11px] font-medium text-blue-600 dark:text-blue-400">Save £5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Log Offer Button -->
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Send 85% deal to Purchase Log:</span>
+                    <button id="sendDealToLogBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Log £42.50</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Custom Toast Notification (Replaces alert) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">Action completed</span>
+    </div>
+
+    <script>
+        /**
+         * PokéBudget Application State & Logic
+         * Manages total budget, category splits, SVG chart rendering, live purchases, and deal calculations.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Core Category Definitions (Pre-filled to £200 total)
+            const DEFAULT_CATEGORIES = [
+                {
+                    id: 'singles',
+                    name: 'Chase Singles / Grails',
+                    shortName: 'Chase Singles',
+                    amount: 90,
+                    color: '#EF4444', // Pokéball Red
+                    icon: 'fa-fire',
+                    desc: 'Alt arts, SIRs, vintage holos & centerpiece binder cards'
+                },
+                {
+                    id: 'binder',
+                    name: 'Binder Bargains & Bulk',
+                    shortName: 'Binder / Bulk',
+                    amount: 40,
+                    color: '#F59E0B', // Pikachu Gold
+                    icon: 'fa-book-open',
+                    desc: '£1–£5 binder picks, Illustration Rares & set fillers'
+                },
+                {
+                    id: 'sealed',
+                    name: 'Sealed Packs / Boxes',
+                    shortName: 'Sealed Product',
+                    amount: 30,
+                    color: '#3B82F6', // Great Ball Blue
+                    icon: 'fa-box-open',
+                    desc: 'Booster bundles, Japanese boxes, tins & loose packs'
+                },
+                {
+                    id: 'slabs',
+                    name: 'Slabs / Graded Cards',
+                    shortName: 'Graded Slabs',
+                    amount: 20,
+                    color: '#8B5CF6', // Master Ball Purple
+                    icon: 'fa-gem',
+                    desc: 'PSA, CGC, or ACE graded slabs & display pieces'
+                },
+                {
+                    id: 'extras',
+                    name: 'Sleeves, Toploaders & Show Extras',
+                    shortName: 'Supplies & Food',
+                    amount: 20,
+                    color: '#10B981', // Emerald Green
+                    icon: 'fa-shield-halved',
+                    desc: 'Penny sleeves, semi-rigids, entry fee, snacks & drinks'
+                }
+            ];
+
+            // Strategy Presets (Percentages summing to 100%)
+            const PRESETS = {
+                balanced: { singles: 45, binder: 20, sealed: 15, slabs: 10, extras: 10 },
+                singles:  { singles: 65, binder: 20, sealed: 5,  slabs: 0,  extras: 10 },
+                ripper:   { singles: 15, binder: 10, sealed: 60, slabs: 5,  extras: 10 },
+                slab:     { singles: 25, binder: 5,  sealed: 10, slabs: 55, extras: 5  }
+            };
+
+            // Application State
+            let state = {
+                totalBudget: 200,
+                categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+                purchases: [
+                    // Helpful sample item so user immediately sees how live tracking works (can be deleted anytime)
+                ],
+                chartType: 'donut', // 'donut' | 'bar'
+                hoveredCategoryId: null
+            };
+
+            // DOM Element References
+            const totalBudgetInput = document.getElementById('totalBudgetInput');
+            const totalAllocatedDisplay = document.getElementById('totalAllocatedDisplay');
+            const unallocatedDisplay = document.getElementById('unallocatedDisplay');
+            const actualCashLeftDisplay = document.getElementById('actualCashLeftDisplay');
+            const allocationStatusText = document.getElementById('allocationStatusText');
+            const allocationPercentLabel = document.getElementById('allocationPercentLabel');
+            const allocationProgressBar = document.getElementById('allocationProgressBar');
+            const overspendWarning = document.getElementById('overspendWarning');
+            const overspendMessage = document.getElementById('overspendMessage');
+            const autoBalanceBtn = document.getElementById('autoBalanceBtn');
+            const distributeRemainingBtn = document.getElementById('distributeRemainingBtn');
+            const categoryControlsContainer = document.getElementById('categoryControlsContainer');
+
+            // Chart Elements
+            const donutChartWrapper = document.getElementById('donutChartWrapper');
+            const barChartWrapper = document.getElementById('barChartWrapper');
+            const donutSegmentsGroup = document.getElementById('donutSegmentsGroup');
+            const donutCenterLabel = document.getElementById('donutCenterLabel');
+            const donutCenterAmount = document.getElementById('donutCenterAmount');
+            const donutCenterPercent = document.getElementById('donutCenterPercent');
+            const chartLegend = document.getElementById('chartLegend');
+            const viewDonutBtn = document.getElementById('viewDonutBtn');
+            const viewBarBtn = document.getElementById('viewBarBtn');
+
+            // Purchase Tracker Elements
+            const purchaseForm = document.getElementById('purchaseForm');
+            const itemNameInput = document.getElementById('itemNameInput');
+            const itemCategorySelect = document.getElementById('itemCategorySelect');
+            const itemPriceInput = document.getElementById('itemPriceInput');
+            const bucketHealthContainer = document.getElementById('bucketHealthContainer');
+            const purchaseListContainer = document.getElementById('purchaseListContainer');
+            const clearPurchasesBtn = document.getElementById('clearPurchasesBtn');
+
+            // Deal Calculator Elements
+            const stickerPriceInput = document.getElementById('stickerPriceInput');
+            const resetStickerBtn = document.getElementById('resetStickerBtn');
+            const offer80Display = document.getElementById('offer80Display');
+            const save80Display = document.getElementById('save80Display');
+            const offer85Display = document.getElementById('offer85Display');
+            const save85Display = document.getElementById('save85Display');
+            const offer90Display = document.getElementById('offer90Display');
+            const save90Display = document.getElementById('save90Display');
+            const sendDealToLogBtn = document.getElementById('sendDealToLogBtn');
+
+            // Utility: Format currency cleanly in GBP
+            const formatGBP = (val) => {
+                const num = Number(val) || 0;
+                return '£' + (Number.isInteger(num) ? num.toString() : num.toFixed(2));
+            };
+
+            // Utility: Show Toast Message
+            let toastTimeout;
+            function showToast(message, isError = false) {
+                const toast = document.getElementById('toastNotification');
+                const toastMsg = document.getElementById('toastMessage');
+                const toastIcon = document.getElementById('toastIcon');
+
+                toastMsg.textContent = message;
+                toastIcon.className = isError
+                    ? 'fa-solid fa-circle-exclamation text-red-400'
+                    : 'fa-solid fa-circle-check text-emerald-400';
+
+                toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                }, 2800);
+            }
+
+            // 2. Render Category Sliders & Number Inputs
+            function renderCategoryControls() {
+                categoryControlsContainer.innerHTML = '';
+                const maxSliderVal = Math.max(state.totalBudget, 100);
+
+                state.categories.forEach((cat) => {
+                    const pct = state.totalBudget > 0 ? Math.round((cat.amount / state.totalBudget) * 100) : 0;
+                    const fillPercent = Math.min(100, Math.max(0, (cat.amount / maxSliderVal) * 100));
+
+                    const row = document.createElement('div');
+                    row.className = 'p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800/80 transition hover:border-slate-300 dark:hover:border-slate-700';
+                    row.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs shadow-sm" style="background-color: ${cat.color}">
+                                    <i class="fa-solid ${cat.icon}"></i>
+                                </span>
+                                <div>
+                                    <div class="font-bold text-sm text-slate-900 dark:text-white leading-tight">${cat.name}</div>
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">${cat.desc}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 min-w-[46px] text-center" id="pct-${cat.id}">
+                                    ${pct}%
+                                </span>
+                                <div class="relative w-24">
+                                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-xs font-bold text-slate-400">£</span>
+                                    <input type="number" data-id="${cat.id}" value="${cat.amount}" min="0" max="50000" step="1"
+                                        class="cat-num-input w-full pl-6 pr-2 py-1 text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-slate-400 text-right">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input type="range" data-id="${cat.id}" value="${cat.amount}" min="0" max="${maxSliderVal}" step="1"
+                                style="color: ${cat.color}; background: linear-gradient(to right, ${cat.color} ${fillPercent}%, rgba(148,163,184,0.25) ${fillPercent}%);"
+                                class="cat-slider w-full cursor-pointer">
+                        </div>
+                    `;
+                    categoryControlsContainer.appendChild(row);
+                });
+
+                // Attach Listeners to newly created Sliders & Number Inputs
+                document.querySelectorAll('.cat-slider').forEach(slider => {
+                    slider.addEventListener('input', (e) => {
+                        const id = e.target.dataset.id;
+                        const val = parseFloat(e.target.value) || 0;
+                        updateCategoryAmount(id, val, 'slider');
+                    });
+                });
+
+                document.querySelectorAll('.cat-num-input').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        const id = e.target.dataset.id;
+                        const val = Math.max(0, parseFloat(e.target.value) || 0);
+                        updateCategoryAmount(id, val, 'input');
+                    });
+                });
+            }
+
+            // Update single category amount smoothly without losing input focus
+            function updateCategoryAmount(id, newAmount, source) {
+                const cat = state.categories.find(c => c.id === id);
+                if (!cat) return;
+                cat.amount = newAmount;
+
+                // Clear active preset highlight since user customized values
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.remove('border-red-500', 'bg-red-50/50', 'dark:bg-red-950/20');
+                    btn.classList.add('border-slate-200', 'dark:border-slate-800');
+                });
+
+                // Sync the paired control (slider <-> number input) in-place
+                const maxSliderVal = Math.max(state.totalBudget, 100);
+                const fillPercent = Math.min(100, Math.max(0, (cat.amount / maxSliderVal) * 100));
+                const pct = state.totalBudget > 0 ? Math.round((cat.amount / state.totalBudget) * 100) : 0;
+
+                const pctBadge = document.getElementById(`pct-${id}`);
+                if (pctBadge) pctBadge.textContent = `${pct}%`;
+
+                if (source === 'slider') {
+                    const numInput = document.querySelector(`.cat-num-input[data-id="${id}"]`);
+                    if (numInput) numInput.value = newAmount;
+                } else {
+                    const slider = document.querySelector(`.cat-slider[data-id="${id}"]`);
+                    if (slider) {
+                        slider.max = maxSliderVal;
+                        slider.value = Math.min(newAmount, maxSliderVal);
+                    }
+                }
+
+                const sliderEl = document.querySelector(`.cat-slider[data-id="${id}"]`);
+                if (sliderEl) {
+                    sliderEl.style.background = `linear-gradient(to right, ${cat.color} ${fillPercent}%, rgba(148,163,184,0.25) ${fillPercent}%)`;
+                }
+
+                refreshCalculationsAndCharts();
+            }
+
+            // 3. Refresh Top Summary Metrics, Charts & Purchase Tracker Buckets
+            function refreshCalculationsAndCharts() {
+                const totalAllocated = state.categories.reduce((sum, c) => sum + c.amount, 0);
+                const remainingUnallocated = state.totalBudget - totalAllocated;
+                const totalSpent = state.purchases.reduce((sum, p) => sum + p.price, 0);
+                const actualCashLeft = state.totalBudget - totalSpent;
+
+                // Update Top Numbers
+                totalAllocatedDisplay.textContent = formatGBP(totalAllocated);
+                actualCashLeftDisplay.textContent = formatGBP(actualCashLeft);
+                actualCashLeftDisplay.className = actualCashLeft < 0
+                    ? 'text-xl sm:text-2xl font-display font-extrabold text-red-600 dark:text-red-400'
+                    : 'text-xl sm:text-2xl font-display font-extrabold text-blue-600 dark:text-blue-400';
+
+                if (remainingUnallocated >= 0) {
+                    unallocatedDisplay.textContent = formatGBP(remainingUnallocated);
+                    unallocatedDisplay.className = 'text-xl sm:text-2xl font-display font-extrabold text-emerald-600 dark:text-emerald-400';
+                    overspendWarning.classList.add('hidden');
+                } else {
+                    unallocatedDisplay.textContent = '-' + formatGBP(Math.abs(remainingUnallocated));
+                    unallocatedDisplay.className = 'text-xl sm:text-2xl font-display font-extrabold text-red-600 dark:text-red-400';
+                    overspendWarning.classList.remove('hidden');
+                    overspendMessage.textContent = `Over-allocated by ${formatGBP(Math.abs(remainingUnallocated))}! Reduce a slider or click Auto-Fit.`;
+                }
+
+                // Update Progress Bar
+                const allocPct = state.totalBudget > 0 ? (totalAllocated / state.totalBudget) * 100 : 0;
+                const clampedWidth = Math.min(100, Math.max(0, allocPct));
+                allocationProgressBar.style.width = `${clampedWidth}%`;
+                allocationPercentLabel.textContent = `${formatGBP(totalAllocated)} / ${formatGBP(state.totalBudget)}`;
+
+                if (allocPct > 100) {
+                    allocationStatusText.textContent = `${Math.round(allocPct)}% allocated (Over budget!)`;
+                    allocationProgressBar.className = 'h-full rounded-full transition-all duration-300 bg-red-500';
+                } else if (allocPct === 100) {
+                    allocationStatusText.textContent = '100% of budget planned — Ready for the show!';
+                    allocationProgressBar.className = 'h-full rounded-full transition-all duration-300 bg-gradient-to-r from-red-500 via-amber-500 to-emerald-500';
+                } else {
+                    allocationStatusText.textContent = `${Math.round(allocPct)}% planned (${formatGBP(remainingUnallocated)} unallocated)`;
+                    allocationProgressBar.className = 'h-full rounded-full transition-all duration-300 bg-gradient-to-r from-red-500 via-amber-500 to-blue-500';
+                }
+
+                renderDonutChart(totalAllocated);
+                renderBarChart(totalAllocated);
+                renderLegend(totalAllocated);
+                renderPurchaseTracker();
+            }
+
+            // 4. Render Dynamic Interactive SVG Donut Chart
+            function renderDonutChart(totalAllocated) {
+                donutSegmentsGroup.innerHTML = '';
+                const radius = 95;
+                const circumference = 2 * Math.PI * radius;
+                const baseTotal = Math.max(totalAllocated, state.totalBudget, 1);
+
+                // Update Center Text
+                if (state.hoveredCategoryId) {
+                    const hovered = state.categories.find(c => c.id === state.hoveredCategoryId);
+                    if (hovered) {
+                        const pct = state.totalBudget > 0 ? Math.round((hovered.amount / state.totalBudget) * 100) : 0;
+                        donutCenterLabel.textContent = hovered.shortName;
+                        donutCenterAmount.textContent = formatGBP(hovered.amount);
+                        donutCenterPercent.textContent = `${pct}% of budget`;
+                        donutCenterPercent.style.color = hovered.color;
+                    }
+                } else {
+                    const pct = state.totalBudget > 0 ? Math.round((totalAllocated / state.totalBudget) * 100) : 0;
+                    donutCenterLabel.textContent = 'Total Planned';
+                    donutCenterAmount.textContent = formatGBP(totalAllocated);
+                    donutCenterPercent.textContent = `${pct}% of ${formatGBP(state.totalBudget)}`;
+                    donutCenterPercent.style.color = totalAllocated > state.totalBudget ? '#EF4444' : '#10B981';
+                }
+
+                let cumulativeOffset = 0;
+
+                state.categories.forEach((cat) => {
+                    if (cat.amount <= 0) return;
+
+                    const fraction = cat.amount / baseTotal;
+                    const strokeLength = fraction * circumference;
+                    // Leave a tiny 2px gap between segments if multiple exist
+                    const visibleLength = Math.max(0, strokeLength - 2);
+
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', '130');
+                    circle.setAttribute('cy', '130');
+                    circle.setAttribute('r', radius.toString());
+                    circle.setAttribute('fill', 'transparent');
+                    circle.setAttribute('stroke', cat.color);
+                    circle.setAttribute('stroke-width', state.hoveredCategoryId === cat.id ? '38' : '32');
+                    circle.setAttribute('stroke-dasharray', `${visibleLength} ${circumference}`);
+                    circle.setAttribute('stroke-dashoffset', (-cumulativeOffset).toString());
+                    circle.classList.add('transition-all', 'duration-200', 'cursor-pointer');
+
+                    // Hover & Tap Interactions
+                    circle.addEventListener('mouseenter', () => {
+                        state.hoveredCategoryId = cat.id;
+                        renderDonutChart(totalAllocated);
+                    });
+                    circle.addEventListener('mouseleave', () => {
+                        state.hoveredCategoryId = null;
+                        renderDonutChart(totalAllocated);
+                    });
+                    circle.addEventListener('click', () => {
+                        state.hoveredCategoryId = state.hoveredCategoryId === cat.id ? null : cat.id;
+                        renderDonutChart(totalAllocated);
+                    });
+
+                    donutSegmentsGroup.appendChild(circle);
+                    cumulativeOffset += strokeLength;
+                });
+            }
+
+            // Render Alternative Bar Chart View
+            function renderBarChart(totalAllocated) {
+                barChartWrapper.innerHTML = '';
+                const maxVal = Math.max(...state.categories.map(c => c.amount), 1);
+
+                state.categories.forEach(cat => {
+                    const pctOfBudget = state.totalBudget > 0 ? Math.round((cat.amount / state.totalBudget) * 100) : 0;
+                    const barWidth = Math.round((cat.amount / maxVal) * 100);
+
+                    const item = document.createElement('div');
+                    item.className = 'space-y-1';
+                    item.innerHTML = `
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${cat.color}"></span>
+                                ${cat.shortName}
+                            </span>
+                            <span class="text-slate-900 dark:text-white font-bold">${formatGBP(cat.amount)} <span class="text-slate-400 font-normal">(${pctOfBudget}%)</span></span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300" style="width: ${barWidth}%; background-color: ${cat.color}"></div>
+                        </div>
+                    `;
+                    barChartWrapper.appendChild(item);
+                });
+            }
+
+            // Render Chart Legend
+            function renderLegend(totalAllocated) {
+                chartLegend.innerHTML = '';
+                state.categories.forEach(cat => {
+                    const pct = state.totalBudget > 0 ? Math.round((cat.amount / state.totalBudget) * 100) : 0;
+                    const el = document.createElement('div');
+                    el.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950/50 text-xs cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+                    el.innerHTML = `
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+                            <span class="truncate font-medium text-slate-700 dark:text-slate-300">${cat.shortName}</span>
+                        </div>
+                        <span class="font-bold text-slate-900 dark:text-white ml-2 shrink-0">${formatGBP(cat.amount)} (${pct}%)</span>
+                    `;
+                    el.addEventListener('mouseenter', () => {
+                        state.hoveredCategoryId = cat.id;
+                        renderDonutChart(totalAllocated);
+                    });
+                    el.addEventListener('mouseleave', () => {
+                        state.hoveredCategoryId = null;
+                        renderDonutChart(totalAllocated);
+                    });
+                    chartLegend.appendChild(el);
+                });
+            }
+
+            // 5. Live Show Purchase Tracker Logic
+            function populateCategoryDropdown() {
+                itemCategorySelect.innerHTML = '';
+                state.categories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.shortName;
+                    itemCategorySelect.appendChild(opt);
+                });
+            }
+
+            function renderPurchaseTracker() {
+                // Render Bucket Health Pills
+                bucketHealthContainer.innerHTML = '';
+                state.categories.forEach(cat => {
+                    const spentInBucket = state.purchases
+                        .filter(p => p.categoryId === cat.id)
+                        .reduce((sum, p) => sum + p.price, 0);
+                    const leftInBucket = cat.amount - spentInBucket;
+                    const isOver = leftInBucket < 0;
+
+                    const pill = document.createElement('div');
+                    pill.className = `p-2 rounded-xl border text-center transition ${
+                        isOver
+                            ? 'bg-red-50/80 dark:bg-red-950/30 border-red-200 dark:border-red-800'
+                            : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200/80 dark:border-slate-800'
+                    }`;
+                    pill.innerHTML = `
+                        <div class="text-[10px] font-bold uppercase tracking-wider truncate" style="color: ${cat.color}">${cat.shortName}</div>
+                        <div class="text-sm font-display font-extrabold mt-0.5 ${isOver ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-white'}">
+                            ${isOver ? '-' + formatGBP(Math.abs(leftInBucket)) : formatGBP(leftInBucket)}
+                        </div>
+                        <div class="text-[10px] text-slate-400">left of ${formatGBP(cat.amount)}</div>
+                    `;
+                    bucketHealthContainer.appendChild(pill);
+                });
+
+                // Render Purchase List
+                purchaseListContainer.innerHTML = '';
+                if (state.purchases.length === 0) {
+                    purchaseListContainer.innerHTML = `
+                        <div class="h-40 flex flex-col items-center justify-center text-center p-4 text-slate-400">
+                            <i class="fa-solid fa-bag-shopping text-2xl mb-2 opacity-40"></i>
+                            <p class="text-xs font-medium">No pickups logged yet.</p>
+                            <p class="text-[11px] opacity-80">Add cards or packs above as you buy them at the show!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                state.purchases.slice().reverse().forEach(purchase => {
+                    const cat = state.categories.find(c => c.id === purchase.categoryId) || state.categories[0];
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+                            <div class="truncate">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHTML(purchase.name)}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">${cat.shortName} • ${purchase.time}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0 ml-2">
+                            <span class="font-display font-bold text-sm text-slate-900 dark:text-white">-${formatGBP(purchase.price)}</span>
+                            <button data-purchase-id="${purchase.id}" title="Remove item" class="delete-purchase-btn text-slate-400 hover:text-red-500 transition p-1">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                    purchaseListContainer.appendChild(row);
+                });
+
+                document.querySelectorAll('.delete-purchase-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.currentTarget.dataset.purchaseId;
+                        state.purchases = state.purchases.filter(p => p.id !== id);
+                        refreshCalculationsAndCharts();
+                        showToast('Purchase removed from log');
+                    });
+                });
+            }
+
+            // Escape user text safely
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // 6. Quick Deal Calculator Logic
+            function updateDealCalculator() {
+                const sticker = Math.max(0, parseFloat(stickerPriceInput.value) || 0);
+                const p80 = sticker * 0.80;
+                const p85 = sticker * 0.85;
+                const p90 = sticker * 0.90;
+
+                offer80Display.textContent = formatGBP(p80);
+                save80Display.textContent = `Save ${formatGBP(sticker - p80)}`;
+
+                offer85Display.textContent = formatGBP(p85);
+                save85Display.textContent = `Save ${formatGBP(sticker - p85)}`;
+
+                offer90Display.textContent = formatGBP(p90);
+                save90Display.textContent = `Save ${formatGBP(sticker - p90)}`;
+
+                sendDealToLogBtn.querySelector('span').textContent = `Log ${formatGBP(p85)}`;
+            }
+
+            // 7. Event Listeners & Interactions
+            totalBudgetInput.addEventListener('input', (e) => {
+                const val = Math.max(0, parseFloat(e.target.value) || 0);
+                state.totalBudget = val;
+                renderCategoryControls();
+                refreshCalculationsAndCharts();
+            });
+
+            // Preset Strategy Buttons
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const presetKey = btn.dataset.preset;
+                    const ratios = PRESETS[presetKey];
+                    if (!ratios) return;
+
+                    // Highlight active button
+                    document.querySelectorAll('.preset-btn').forEach(b => {
+                        b.classList.remove('border-red-500', 'bg-red-50/50', 'dark:bg-red-950/20');
+                        b.classList.add('border-slate-200', 'dark:border-slate-800');
+                    });
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-800');
+                    btn.classList.add('border-red-500', 'bg-red-50/50', 'dark:bg-red-950/20');
+
+                    // Apply exact rounded £ amounts summing cleanly to totalBudget
+                    let runningSum = 0;
+                    state.categories.forEach((cat, idx) => {
+                        if (idx === state.categories.length - 1) {
+                            cat.amount = Math.max(0, Math.round((state.totalBudget - runningSum) * 100) / 100);
+                        } else {
+                            const amt = Math.round((state.totalBudget * (ratios[cat.id] / 100)));
+                            cat.amount = amt;
+                            runningSum += amt;
+                        }
+                    });
+
+                    renderCategoryControls();
+                    refreshCalculationsAndCharts();
+                    showToast(`Applied "${btn.querySelector('span').textContent}" strategy`);
+                });
+            });
+
+            // Auto-Fit Over-Allocated Budget Proportionally
+            autoBalanceBtn.addEventListener('click', () => {
+                const totalAllocated = state.categories.reduce((sum, c) => sum + c.amount, 0);
+                if (totalAllocated <= 0) return;
+
+                let runningSum = 0;
+                state.categories.forEach((cat, idx) => {
+                    if (idx === state.categories.length - 1) {
+                        cat.amount = Math.max(0, Math.round(state.totalBudget - runningSum));
+                    } else {
+                        const scaled = Math.round((cat.amount / totalAllocated) * state.totalBudget);
+                        cat.amount = scaled;
+                        runningSum += scaled;
+                    }
+                });
+
+                renderCategoryControls();
+                refreshCalculationsAndCharts();
+                showToast('Categories scaled to fit total budget');
+            });
+
+            // Distribute Unallocated Remainder into Chase Singles
+            distributeRemainingBtn.addEventListener('click', () => {
+                const totalAllocated = state.categories.reduce((sum, c) => sum + c.amount, 0);
+                const diff = state.totalBudget - totalAllocated;
+                if (diff === 0) {
+                    showToast('Budget is already 100% allocated!');
+                    return;
+                }
+                const singlesCat = state.categories.find(c => c.id === 'singles');
+                if (singlesCat) {
+                    singlesCat.amount = Math.max(0, singlesCat.amount + diff);
+                    renderCategoryControls();
+                    refreshCalculationsAndCharts();
+                    showToast(diff > 0 ? `Added ${formatGBP(diff)} to Chase Singles` : `Trimmed ${formatGBP(Math.abs(diff))} from Chase Singles`);
+                }
+            });
+
+            // Chart View Toggle (Donut vs Bar)
+            viewDonutBtn.addEventListener('click', () => {
+                state.chartType = 'donut';
+                donutChartWrapper.classList.remove('hidden');
+                barChartWrapper.classList.add('hidden');
+                viewDonutBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition';
+                viewBarBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+            });
+
+            viewBarBtn.addEventListener('click', () => {
+                state.chartType = 'bar';
+                donutChartWrapper.classList.add('hidden');
+                barChartWrapper.classList.remove('hidden');
+                viewBarBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition';
+                viewDonutBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+            });
+
+            // Purchase Log Submission
+            purchaseForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = itemNameInput.value.trim();
+                const categoryId = itemCategorySelect.value;
+                const price = parseFloat(itemPriceInput.value);
+
+                if (!name || isNaN(price) || price <= 0) return;
+
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                state.purchases.push({
+                    id: Date.now().toString(),
+                    name,
+                    categoryId,
+                    price,
+                    time: timeStr
+                });
+
+                itemNameInput.value = '';
+                itemPriceInput.value = '';
+                refreshCalculationsAndCharts();
+                showToast(`Logged "${name}" (${formatGBP(price)})`);
+            });
+
+            // Clear Purchase Log
+            clearPurchasesBtn.addEventListener('click', () => {
+                if (state.purchases.length === 0) return;
+                state.purchases = [];
+                refreshCalculationsAndCharts();
+                showToast('Purchase log cleared');
+            });
+
+            // Quick Deal Calculator Events
+            stickerPriceInput.addEventListener('input', updateDealCalculator);
+            resetStickerBtn.addEventListener('click', () => {
+                stickerPriceInput.value = 0;
+                updateDealCalculator();
+            });
+
+            document.querySelectorAll('.stack-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const addVal = parseFloat(btn.dataset.add) || 0;
+                    const current = parseFloat(stickerPriceInput.value) || 0;
+                    stickerPriceInput.value = current + addVal;
+                    updateDealCalculator();
+                });
+            });
+
+            sendDealToLogBtn.addEventListener('click', () => {
+                const sticker = parseFloat(stickerPriceInput.value) || 0;
+                if (sticker <= 0) {
+                    showToast('Enter a sticker price first', true);
+                    return;
+                }
+                const offer85 = Math.round(sticker * 0.85 * 100) / 100;
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                state.purchases.push({
+                    id: Date.now().toString(),
+                    name: `Vendor Bundle Deal (85% of £${sticker})`,
+                    categoryId: 'singles',
+                    price: offer85,
+                    time: timeStr
+                });
+
+                refreshCalculationsAndCharts();
+                showToast(`Logged ${formatGBP(offer85)} bundle deal to Chase Singles`);
+            });
+
+            // Global Reset Button
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                state.totalBudget = 200;
+                state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+                state.purchases = [];
+                totalBudgetInput.value = 200;
+
+                document.querySelectorAll('.preset-btn').forEach((b, idx) => {
+                    if (idx === 0) {
+                        b.classList.remove('border-slate-200', 'dark:border-slate-800');
+                        b.classList.add('border-red-500', 'bg-red-50/50', 'dark:bg-red-950/20');
+                    } else {
+                        b.classList.remove('border-red-500', 'bg-red-50/50', 'dark:bg-red-950/20');
+                        b.classList.add('border-slate-200', 'dark:border-slate-800');
+                    }
+                });
+
+                renderCategoryControls();
+                refreshCalculationsAndCharts();
+                showToast('Reset to default £200 Card Show plan');
+            });
+
+            // Dark / Light Mode Toggle
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+                themeIcon.className = 'fa-solid fa-sun';
+            }
+
+            themeToggle.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            });
+
+            // Initial App Boot
+            populateCategoryDropdown();
+            renderCategoryControls();
+            updateDealCalculator();
+            refreshCalculationsAndCharts();
+        });
+    </script>
+</body>
+</html>
